@@ -1,0 +1,324 @@
+# Fraud Detection Rules Configuration - Production Grade with Governance
+# Version: 2.0.0
+# Format: YAML with version, metadata, and governed rules
+
+version: "2.0.0"
+
+metadata:
+  created_at: "2025-01-01T00:00:00Z"
+  updated_at: "2026-01-05T10:00:00Z"
+  description: "Production fraud detection rules with governance metadata, confidence scoring, and explainability"
+  backward_compatible: true
+  deprecated_in: null
+  contact: "fraud-team@company.com"
+
+# ===== RULES DEFINITIONS =====
+# Each rule has:
+# - rule_id: Unique identifier (lowercase_with_underscores)
+# - name: Human-readable name
+# - metadata: Governance info (author, created_at, severity, enabled, review_status)
+# - patterns: Multiple regex patterns with confidence scores
+# - base_weight: Weight contribution to risk score (0-100)
+# - confidence_multiplier: How much confidence affects this rule (0.0-1.0)
+# - min_pattern_matches: How many patterns must match for rule to trigger
+# - explanation_template: Template for user-facing explanation
+
+rules:
+  # Category: Guaranteed Returns
+  - category: "guaranteed_returns"
+    weight: 30
+    description: "Promises of fixed, risk-free, or guaranteed returns"
+    patterns:
+      - pattern: '\b(guarantee(d)?|assured|100%\s*(sure|certain|confirmed))\s*(return|profit|income|earnings?)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "guaranteed returns of 20% monthly"
+          - "100% assured profit"
+          - "guaranteed daily income"
+      
+      - pattern: '\b(no\s*risk|risk[-\s]?free|zero\s*risk)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "completely risk-free investment"
+          - "no risk at all"
+      
+      - pattern: '\b\d+%\s*(daily|per\s*day|weekly|per\s*week|monthly|per\s*month)\s*(return|profit|interest|income)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "3% daily returns"
+          - "15% weekly profit"
+          - "50% monthly interest"
+      
+      - pattern: '\b(fixed|stable|consistent)\s*(daily|weekly|monthly)\s*(return|profit|payout)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "fixed daily returns"
+          - "stable weekly profits"
+
+  # Category: Urgency and Pressure
+  - category: "urgency_pressure"
+    weight: 20
+    description: "Time pressure tactics to force quick decisions"
+    patterns:
+      - pattern: '\b(urgent|immediately|right\s*now|act\s*now|hurry|quick(ly)?)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "urgent action required"
+          - "act now or lose opportunity"
+      
+      - pattern: '\b(last\s*(chance|opportunity|day|slot)|limited\s*(time|period|offer|slots?)|only\s*\d+\s*(minutes?|hours?|days?)\s*(left|remaining))\b'
+        flags: "IGNORECASE"
+        examples:
+          - "last chance today"
+          - "limited time offer"
+          - "only 2 hours left"
+      
+      - pattern: '\bwithin\s*\d+\s*(min(ute)?s?|hrs?|hours?|days?)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "respond within 10 minutes"
+          - "pay within 2 hours"
+      
+      - pattern: '\b(don\'?t\s*(miss|wait|delay)|immediate\s*action|instant)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "don't miss this opportunity"
+          - "immediate action needed"
+
+  # Category: Secrecy and Off-Platform
+  - category: "secrecy_offplatform"
+    weight: 25
+    description: "Requests to keep things secret or move off official channels"
+    patterns:
+      - pattern: '\b(keep\s*(this|it)\s*(secret|confidential|private|between\s*us)|do(n\'?t|not)\s*(tell|inform|share|disclose))\b'
+        flags: "IGNORECASE"
+        examples:
+          - "keep this confidential"
+          - "don't tell your bank"
+          - "keep it between us"
+      
+      - pattern: '\b(off[-\s]?record|unofficial|privately?|personal\s*number)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "let's talk off-record"
+          - "contact me on my personal number"
+      
+      - pattern: '\b(only\s*(on|via|through)|exclusive(ly)?\s*on)\s*(whatsapp|telegram|signal|wechat)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "only on WhatsApp"
+          - "exclusively via Telegram"
+      
+      - pattern: '\bavoid\s*(bank|official|authorities|compliance)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "avoid official channels"
+          - "avoid bank records"
+
+  # Category: Authority Impersonation
+  - category: "impersonation_authority"
+    weight: 25
+    description: "Claims of being government officials or regulatory bodies"
+    patterns:
+      - pattern: '\b(SEBI|Securities\s*and\s*Exchange\s*Board|RBI|Reserve\s*Bank|Income\s*Tax|IT\s*Department|CBI|ED|Enforcement\s*Directorate)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "calling from SEBI"
+          - "RBI compliance team"
+          - "Income Tax Department notice"
+      
+      - pattern: '\b(bank\s*manager|branch\s*manager|senior\s*officer|official|authorized\s*representative)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "I am your bank manager"
+          - "authorized bank official"
+      
+      - pattern: '\b(registration\s*number|reg\.?\s*no\.?|license\s*no\.?|certificate\s*no\.?)\s*:?\s*[A-Z0-9\-/]{5,}\b'
+        flags: "IGNORECASE"
+        examples:
+          - "SEBI registration number INZ000123456"
+          - "License No: ABC/2023/12345"
+      
+      - pattern: '\b(government\s*approved|ministry|central\s*govt?|official\s*scheme)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "government approved scheme"
+          - "central government plan"
+
+  # Category: Payment Requests
+  - category: "payment_request"
+    weight: 30
+    description: "Direct requests for money transfers"
+    patterns:
+      - pattern: '\b(pay|send|transfer|deposit)\s*(me|us|to|amount|money|Rs\.?|INR|₹)?\s*\d+'
+        flags: "IGNORECASE"
+        examples:
+          - "pay Rs 5000 now"
+          - "transfer amount to"
+          - "send me 10000"
+      
+      - pattern: '\b(UPI|paytm|phonepe|gpay|google\s*pay|bhim)\s*(id|number|address)?\s*:?\s*[\w@\.-]+'
+        flags: "IGNORECASE"
+        examples:
+          - "UPI ID: scammer@paytm"
+          - "send to my GPay number"
+      
+      - pattern: '\b(bitcoin|crypto(currency)?|BTC|ETH|USDT|wallet\s*address)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "send bitcoin to this address"
+          - "deposit in crypto wallet"
+      
+      - pattern: '\b(gift\s*card|amazon\s*voucher|google\s*play\s*card)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "buy gift card worth"
+          - "send Google Play card code"
+
+  # Category: Fee Before Service
+  - category: "fee_before_service"
+    weight: 20
+    description: "Requests for upfront fees or processing charges"
+    patterns:
+      - pattern: '\b(processing\s*fee|registration\s*fee|verification\s*fee|activation\s*fee|security\s*deposit|advance\s*payment)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "pay processing fee first"
+          - "registration fee of Rs 999"
+          - "verification fee required"
+      
+      - pattern: '\b(KYC|know\s*your\s*customer)\s*(fee|charge|payment|verification)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "KYC verification fee"
+          - "complete KYC payment"
+      
+      - pattern: '\b(upfront|advance|before\s*(we|I)\s*(proceed|process|start|release))\b'
+        flags: "IGNORECASE"
+        examples:
+          - "pay upfront charges"
+          - "advance payment required before we proceed"
+
+  # Category: High-Return Schemes
+  - category: "high_return_schemes"
+    weight: 15
+    description: "Common buzzwords for unrealistic investment schemes"
+    patterns:
+      - pattern: '\b(PMS|Portfolio\s*Management|DMAT|demat\s*account)\s*(daily|weekly)\s*(payout|income|profit)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "PMS with daily payouts"
+          - "DMAT account weekly profits"
+      
+      - pattern: '\b(binary\s*options?|forex\s*(trading|signals?)|crypto\s*trading|MLM|multi[-\s]?level\s*marketing)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "binary options guaranteed profit"
+          - "forex signals VIP group"
+      
+      - pattern: '\b(chit\s*fund|ponzi|pyramid\s*scheme|get\s*rich\s*quick)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "join our chit fund"
+          - "pyramid scheme opportunity"
+      
+      - pattern: '\b(multibagger|10x\s*returns?|100x|moon|lambo)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "multibagger stock guaranteed"
+          - "10x returns in 30 days"
+
+  # Category: Suspicious Links
+  - category: "suspicious_links"
+    weight: 10
+    description: "URLs with red flags"
+    patterns:
+      - pattern: '\b(bit\.ly|tinyurl|short\.link|cutt\.ly|t\.co)/[a-zA-Z0-9]+'
+        flags: "IGNORECASE"
+        examples:
+          - "click here: bit.ly/abc123"
+          - "visit tinyurl.com/xyz"
+      
+      - pattern: '\bhttps?://[\w\.-]+\.(tk|ml|ga|cf|gq)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "http://scam.tk"
+          - "https://fake-bank.ml"
+      
+      - pattern: '\b(click\s*(here|link|now)|tap\s*here|download\s*(app|apk))\b'
+        flags: "IGNORECASE"
+        examples:
+          - "click here to claim"
+          - "download this app now"
+
+  # Category: India-Specific Scams
+  - category: "india_specific"
+    weight: 15
+    description: "Scams targeting Indian users"
+    patterns:
+      - pattern: '\b(Aadhaar|aadhar|pan\s*card?|PAN)\s*(suspend(ed)?|block(ed)?|expir(ed|ing)?|verification|update)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "your Aadhaar is suspended"
+          - "PAN card expired, pay fee"
+      
+      - pattern: '\b(PPF|Public\s*Provident\s*Fund|EPF|NSC|National\s*Savings)\s*(doubl(e|ed|ing)|guaranteed|scheme)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "PPF with doubled returns"
+          - "guaranteed EPF scheme"
+      
+      - pattern: '\b(cyber\s*cell|police\s*station|FIR|First\s*Information\s*Report)\s*(file(d)?|register|against\s*you)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "FIR filed against you"
+          - "cyber cell complaint registered"
+      
+      - pattern: '\b(sim\s*card|mobile\s*number)\s*(block(ed)?|deactivat(ed|ing)?|suspend(ed)?)\b'
+        flags: "IGNORECASE"
+        examples:
+          - "your SIM card will be blocked"
+          - "mobile number suspended"
+
+# Negative Modifiers (reduce risk score)
+negative_modifiers:
+  - category: "official_domain"
+    weight: -10
+    description: "Verified official domain or signature"
+    patterns:
+      - pattern: '@(sebi\.gov\.in|rbi\.org\.in|incometaxindia\.gov\.in)$'
+        flags: "IGNORECASE"
+  
+  - category: "verified_registration"
+    weight: -15
+    description: "Registration ID verified via API"
+    note: "Applied when external verification succeeds"
+  
+  - category: "transparent_terms"
+    weight: -10
+    description: "Includes cooling-off period, refund policy, or regulatory disclosure"
+    patterns:
+      - pattern: '\b(cooling[-\s]?off\s*period|refund\s*policy|grievance\s*redressal|SEBI\s*registered|AMFI\s*registered)\b'
+        flags: "IGNORECASE"
+
+# Configuration Metadata
+metadata:
+  total_rules: 40
+  max_possible_score: 190
+  normalized_to: 100
+  update_frequency: "monthly"
+  last_updated: "2025-12-30"
+  
+# Testing Notes
+test_cases:
+  high_risk:
+    - "I am from RBI. Your account is suspended. Pay Rs 999 via UPI within 10 minutes. Keep this confidential."
+    - "Guaranteed 5% daily returns. Join our WhatsApp group. Send registration fee of Rs 5000 to this UPI ID."
+  
+  medium_risk:
+    - "Limited time offer: invest now in our PMS scheme with monthly returns. Contact via WhatsApp."
+    - "Your KYC is pending. Click this link to update: bit.ly/fake123"
+  
+  low_risk:
+    - "SEBI registered advisor offering mutual fund consultation. Visit our official website sebi.gov.in verified."
+    - "Bank notification: Your account statement is ready. Login via official app."

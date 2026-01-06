@@ -1,0 +1,7 @@
+# Frontend Dependencies - Streamlit UI
+
+streamlit==1.29.0
+requests==2.31.0
+
+# Optional: Enhanced UI components
+plotly==5.18.0
